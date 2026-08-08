@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "manus-mcp": {
+      "command": "npx",
+      "args": ["manus-mcp"],
+      "env": {
+        "MANUS_MCP_API_KEY": "${MANUS_MCP_API_KEY}",
+        "MANUS_MCP_API_BASE_URL": "${MANUS_MCP_API_BASE_URL:-https://api.manus.ai/v1}"
+      }
+    }
+  }
+}
