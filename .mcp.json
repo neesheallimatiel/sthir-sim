@@ -7,6 +7,15 @@
         "MANUS_MCP_API_KEY": "${MANUS_MCP_API_KEY}",
         "MANUS_MCP_API_BASE_URL": "${MANUS_MCP_API_BASE_URL:-https://api.manus.ai/v1}"
       }
+    },
+    "nemotron": {
+      "command": "python3",
+      "args": ["tools/nemotron_mcp.py"],
+      "env": {
+        "NVIDIA_API_KEY": "${NVIDIA_API_KEY}",
+        "NEMOTRON_BASE_URL": "${NEMOTRON_BASE_URL:-https://integrate.api.nvidia.com/v1}",
+        "NEMOTRON_MODEL": "${NEMOTRON_MODEL:-nvidia/nemotron-3-super-120b-a12b}"
+      }
     }
   }
 }
