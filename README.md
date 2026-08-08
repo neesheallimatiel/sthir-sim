@@ -1,4 +1,4 @@
-# sthir-sim — Claude Code ⇄ Manus AI ⇄ open-weights models
+# sthir-sim — Claude Code ⇄ Manus AI ⇄ Parallel ⇄ open-weights models
 
 This repo is set up so Claude Code can work alongside other AI systems:
 
@@ -6,20 +6,24 @@ This repo is set up so Claude Code can work alongside other AI systems:
 - **Manus AI** is reachable *from inside Claude Code* as a tool, so long-running or browser-heavy
   work (web research, JS-rendered scraping, report/PDF generation) can be offloaded to Manus
   while you keep coding.
+- **Parallel** provides web search and deep research built for agents — sourced, cited, and
+  schema-shaped answers rather than a page of links.
 - **Open-weights models** — currently NVIDIA Nemotron and Thinking Machines' Inkling — are
   reachable the same way, for bulk text work or for inference that has to run on your own
   hardware.
 
 The bridge in every case is the **Model Context Protocol (MCP)**: this repo ships a `.mcp.json`
-that registers a Manus MCP server (calling the official Manus API) plus one small model server
-per open-weights model, all sharing [`tools/openmodel_mcp.py`](tools/openmodel_mcp.py).
+that registers Manus and Parallel (their own hosted servers) plus one small model server per
+open-weights model, all sharing [`tools/openmodel_mcp.py`](tools/openmodel_mcp.py).
 
 ## Division of labor
 
 | Work | Who does it |
 | --- | --- |
 | Editing code, running tests, git, refactors | Claude Code |
-| Long autonomous research, live web browsing, slide/PDF deliverables | Manus (via `create_task`) |
+| Quick factual lookup while coding | Claude Code's built-in `WebSearch` |
+| Accurate sourced web research, structured extraction, deep research reports | Parallel |
+| Long autonomous jobs with a sandbox, browsing, slide/PDF deliverables | Manus (via `create_task`) |
 | Bulk/repetitive text generation, on-prem inference | Nemotron or Inkling (via `generate`) |
 | Fine-tuning a model on your own simulation data | Inkling (via Tinker — outside this repo) |
 
@@ -70,6 +74,61 @@ Manus dashboard/API.
 Manus also has its own GitHub connector. If you want Manus to open PRs or read this repository
 directly, connect GitHub inside the Manus app (Settings → Connectors) and point it at
 `neesheallimatiel/sthir-sim`. Claude Code can then review/iterate on whatever Manus pushes.
+
+---
+
+# Parallel
+
+## What it is
+
+[Parallel](https://parallel.ai) (Parallel Web Systems, founded by former Twitter CEO Parag
+Agrawal) builds web search and research APIs designed for agents rather than people. Its index
+was built for LLM consumption from the start, and results come back with citations, supporting
+excerpts, per-field reasoning, and calibrated confidence scores.
+
+Unlike the other integrations here, **Parallel ships its own hosted MCP servers**, so there is no
+code in this repo for it — just two entries in `.mcp.json`:
+
+| Server | URL | What it's for |
+| --- | --- | --- |
+| `parallel-search` | `https://search.parallel.ai/mcp` | Real-time search and page extraction |
+| `parallel-task` | `https://task-mcp.parallel.ai/mcp` | Deep research and dataset enrichment |
+
+The Task MCP exposes four tools (including `createDeepResearch`) and runs work **asynchronously**
+— you keep using Claude Code while a research task runs in the background, which is unusual for
+MCP and is the main reason to prefer it over a blocking search call for anything substantial.
+
+## Setup
+
+Get an API key from [platform.parallel.ai](https://platform.parallel.ai). Both servers are
+already registered in [`.mcp.json`](.mcp.json) as remote HTTP servers. On first use run `/mcp`
+inside Claude Code and authenticate — the servers support OAuth, so Claude Code walks you through
+it in the browser and no key needs to touch this repo.
+
+> **Unverified:** Parallel also accepts a plain `PARALLEL_API_KEY` bearer token, which is what
+> you'd want in CI or any headless environment where the OAuth flow can't run. The exact header
+> spelling isn't reproduced here because their docs weren't reachable from the machine this was
+> set up on — check [the MCP quickstart](https://docs.parallel.ai/integrations/mcp/quickstart)
+> and add it under `headers` in `.mcp.json` if you need it.
+
+## Parallel vs. Manus vs. built-in WebSearch
+
+These overlap, and it's worth being blunt about where.
+
+**Claude Code already has `WebSearch` and `WebFetch` built in.** For "what's the signature of this
+API" they're fine and Parallel adds nothing. Reach for Parallel when accuracy and provenance
+matter — a literature scan you'll cite, or a claim you need to defend — because citations,
+excerpts, and confidence scores are the product, not a page of links.
+
+**Manus is an agent; Parallel is infrastructure.** Manus has a sandbox and a browser, so it can
+log in somewhere, run a script, and hand you a finished PDF. Parallel returns data. If the output
+is a deliverable, that's Manus. If the output feeds your own pipeline or a schema you defined,
+that's Parallel — and it's the better fit for turning a pile of papers into a structured table.
+
+## Example prompts
+
+- *"Use Parallel search to find the last three years of papers on stochastic thermodynamics simulators, then give me title, authors, method, and benchmark system as a table with citations."*
+- *"Kick off a Parallel deep research task on numerical integrators for overdamped Langevin dynamics and their stability limits; keep scaffolding the package while it runs."*
 
 ---
 
@@ -196,6 +255,9 @@ Copy a block in `.mcp.json`, change `MODEL_BASE_URL`, `MODEL_ID`, and the key. S
 - Manus API docs: https://manus.im/docs/integrations/manus-api
 - Claude Code MCP docs: https://code.claude.com/docs/en/mcp
 - Manus MCP server: https://github.com/nanameru/Manus-MCP
+- Parallel API overview: https://docs.parallel.ai/getting-started/overview
+- Parallel MCP quickstart: https://docs.parallel.ai/integrations/mcp/quickstart
+- Parallel Task MCP: https://docs.parallel.ai/integrations/mcp/task-mcp
 - Nemotron catalog and API keys: https://build.nvidia.com
 - NVIDIA NIM reasoning-model docs: https://docs.nvidia.com/nim/large-language-models/latest/reasoning-model.html
 - Inkling announcement: https://thinkingmachines.ai/news/introducing-inkling/

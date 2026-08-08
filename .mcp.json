@@ -8,6 +8,14 @@
         "MANUS_MCP_API_BASE_URL": "${MANUS_MCP_API_BASE_URL:-https://api.manus.ai/v1}"
       }
     },
+    "parallel-search": {
+      "type": "http",
+      "url": "https://search.parallel.ai/mcp"
+    },
+    "parallel-task": {
+      "type": "http",
+      "url": "https://task-mcp.parallel.ai/mcp"
+    },
     "nemotron": {
       "command": "python3",
       "args": ["tools/openmodel_mcp.py"],
