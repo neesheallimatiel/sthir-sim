@@ -1,0 +1,19 @@
+# ZeroGPU scheduling (no-op import outside Spaces)
+spaces
+
+# Pins that keep the transitive install from the VibeVoice repo predictable.
+# gradio is left as a range so it stays compatible with whatever version the
+# Space runtime provides for the configured SDK.
+gradio>=5
+transformers>=4.51.3,<5.0.0
+torch
+accelerate
+numpy
+scipy
+soundfile
+librosa
+av
+pydub
+
+# VibeVoice-ASR modelling + processor code. Not published on PyPI.
+vibevoice @ git+https://github.com/microsoft/VibeVoice.git@main
